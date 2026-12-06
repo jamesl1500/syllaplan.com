@@ -93,6 +93,9 @@ jobs:
   dependency-review:
     name: Dependency review (PRs)
     if: github.event_name == 'pull_request'
+    # Non-blocking until "Dependency graph" is enabled in Settings > Advanced Security;
+    # without it this action errors out ("not supported on this repository").
+    continue-on-error: true
     runs-on: ubuntu-latest
     permissions:
       contents: read
