@@ -40,8 +40,16 @@ export async function signUp(
     return { error: "Password must be at least 8 characters." };
   }
 
+  // Which marketing page brought the user here (validated allow-list pattern; stored in user metadata).
+  const fromRaw = formData.get("from");
+  const source = typeof fromRaw === "string" && /^[a-z0-9-]{1,60}$/.test(fromRaw) ? fromRaw : undefined;
+
   const supabase = await createClient();
-  const { data, error } = await supabase.auth.signUp({ email, password });
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: source ? { data: { signup_source: source } } : undefined,
+  });
 
   if (error) {
     return { error: error.message };

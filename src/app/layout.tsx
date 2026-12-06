@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Fraunces, Inter } from "next/font/google";
 import { siteConfig } from "@/lib/site-config";
 import "./globals.css";
@@ -22,6 +22,7 @@ export const metadata: Metadata = {
     template: `%s | ${siteConfig.name}`,
   },
   description: siteConfig.description,
+  applicationName: siteConfig.name,
   keywords: [
     "syllabus to calendar",
     "syllabus parser",
@@ -29,6 +30,9 @@ export const metadata: Metadata = {
     "student planner",
     "assignment tracker",
     "college calendar app",
+    "graduate student planner",
+    "grad school calendar",
+    "semester planner",
   ],
   authors: [{ name: siteConfig.name }],
   openGraph: {
@@ -48,6 +52,12 @@ export const metadata: Metadata = {
     index: true,
     follow: true,
   },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#f7f3ec",
+  width: "device-width",
+  initialScale: 1,
 };
 
 export default function RootLayout({

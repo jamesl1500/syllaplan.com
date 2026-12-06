@@ -4,6 +4,7 @@ export const maxDuration = 60;
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { extractSyllabus, SYLLABUS_MODEL } from "@/lib/anthropic/extract-syllabus";
+import { userMayExtract } from "@/lib/demo/rate-limit";
 
 const MAX_BYTES = 15 * 1024 * 1024;
 const UPLOAD_ATTEMPTS = 3;
@@ -40,6 +41,14 @@ export async function POST(request: Request) {
   if (!user) {
     console.error("[upload] no authenticated user:", userError?.message);
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  // Each extraction spends Anthropic credits, so cap what one account can do per day.
+  if (!(await userMayExtract(user.id))) {
+    return NextResponse.json(
+      { error: "You've reached today's upload limit. Please try again tomorrow." },
+      { status: 429 },
+    );
   }
 
   const form = await request.formData();

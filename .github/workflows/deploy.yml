@@ -1,0 +1,75 @@
+name: Deploy
+
+# Continuous delivery: runs only after CI succeeds on main (or manually).
+# Disabled until you opt in: set the repository variable DEPLOY_PROVIDER=vercel
+# (Settings > Secrets and variables > Actions > Variables) and add the secrets below.
+# If you use Vercel's own Git integration instead, leave DEPLOY_PROVIDER unset so you
+# don't deploy twice.
+#
+# Secrets:   VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID
+# Variables: DEPLOY_PROVIDER=vercel, PRODUCTION_URL=https://www.syllaplan.com
+# Runtime environment variables (Supabase, Anthropic, ...) live in the Vercel project, not here.
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false # never interrupt a deploy midway
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy to production
+    if: >-
+      vars.DEPLOY_PROVIDER == 'vercel' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: production
+      url: ${{ vars.PRODUCTION_URL }}
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          # Deploy exactly the commit CI validated, not whatever main has moved to since.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - name: Pull Vercel environment
+        run: npx vercel pull --yes --environment=production --token="${{ secrets.VERCEL_TOKEN }}"
+      - name: Build
+        run: npx vercel build --prod --token="${{ secrets.VERCEL_TOKEN }}"
+      - name: Deploy
+        run: npx vercel deploy --prebuilt --prod --token="${{ secrets.VERCEL_TOKEN }}"
+
+  post-deploy-audit:
+    name: Audit production
+    needs: deploy
+    if: vars.PRODUCTION_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "24"
+      - name: Wait for the new deployment to serve traffic
+        run: sleep 30
+      - name: SEO, links, headers, and abuse-guard audit against production
+        run: BASE_URL="${{ vars.PRODUCTION_URL }}" node scripts/audit.mjs

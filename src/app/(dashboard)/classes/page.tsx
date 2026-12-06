@@ -34,11 +34,17 @@ export default async function ClassesPage() {
       )}
 
       {classes.length === 0 && (
-        <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-stone-300 bg-white/50 py-16 text-center">
+        <div className="flex flex-col items-center gap-6 rounded-2xl border border-dashed border-stone-300 bg-white/50 px-6 py-14 text-center">
           <FileText className="h-8 w-8 text-stone-400" />
-          <p className="text-stone-600">
-            No classes yet. Upload a syllabus to get started.
-          </p>
+          <div>
+            <h2 className="font-serif text-xl font-medium text-stone-900">Welcome! Let&apos;s build your semester.</h2>
+            <p className="mt-1 text-stone-600">Start with one syllabus. It takes about two minutes.</p>
+          </div>
+          <ol className="grid w-full max-w-2xl gap-3 text-left text-sm text-stone-600 sm:grid-cols-3">
+            <li className="rounded-xl border border-stone-200 bg-white p-4"><span className="font-medium text-stone-900">1. Upload</span><br />A syllabus PDF for one class.</li>
+            <li className="rounded-xl border border-stone-200 bg-white p-4"><span className="font-medium text-stone-900">2. Review</span><br />Check the dates Claude found.</li>
+            <li className="rounded-xl border border-stone-200 bg-white p-4"><span className="font-medium text-stone-900">3. Sync</span><br />Add it to Google, Apple, or Outlook.</li>
+          </ol>
           <Link href="/classes/upload">
             <Button>Upload your first syllabus</Button>
           </Link>

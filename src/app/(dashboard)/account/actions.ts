@@ -86,7 +86,7 @@ export async function deleteAccount() {
   const { user } = await verifySession();
   const supabase = await createClient();
 
-  const { data: files } = await supabase.storage.from("syllabi").list(user.id);
+  const { data: files } = await supabase.storage.from("syllabi").list(user.id, { limit: 1000 });
   if (files && files.length > 0) {
     await supabase.storage.from("syllabi").remove(files.map((f) => `${user.id}/${f.name}`));
   }

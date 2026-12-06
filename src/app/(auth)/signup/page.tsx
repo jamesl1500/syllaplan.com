@@ -9,6 +9,15 @@ export const metadata: Metadata = {
   },
 };
 
-export default function SignupPage() {
-  return <SignupForm />;
+const SOURCE_PATTERN = /^[a-z0-9-]{1,60}$/;
+
+export default async function SignupPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ from?: string | string[] }>;
+}) {
+  const { from } = await searchParams;
+  const raw = Array.isArray(from) ? from[0] : from;
+  const source = raw && SOURCE_PATTERN.test(raw) ? raw : "";
+  return <SignupForm source={source} />;
 }

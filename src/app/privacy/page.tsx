@@ -5,7 +5,7 @@ import { siteConfig } from "@/lib/site-config";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description: `How ${siteConfig.name} collects, uses, and protects your data.`,
+  description: `How ${siteConfig.name} collects, uses, and protects your data, including syllabus PDFs, account details, and the no-account demo.`,
   alternates: {
     canonical: "/privacy",
   },
@@ -17,7 +17,7 @@ export default function PrivacyPage() {
       <MarketingHeader />
       <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-16">
         <h1 className="text-4xl font-medium tracking-tight text-stone-900">Privacy Policy</h1>
-        <p className="mt-2 text-sm text-stone-500">Last updated: July 12, 2026</p>
+        <p className="mt-2 text-sm text-stone-500">Last updated: December 6, 2026</p>
 
         <div className="mt-10 flex flex-col gap-8 text-stone-700">
           <Section title="What we collect">
@@ -34,6 +34,17 @@ export default function PrivacyPage() {
               When you upload a syllabus PDF, it&apos;s sent to Anthropic&apos;s Claude API so it can read the document
               and extract your class schedule, dates, and assignments. Nothing is saved to your calendar
               automatically — you review and confirm the extracted information yourself before it&apos;s stored.
+            </p>
+          </Section>
+
+          <Section title="The no-account demo">
+            <p>
+              The &quot;Try it free&quot; page lets you preview a syllabus without an account. The PDF is sent to
+              Anthropic&apos;s Claude API to be read, held in memory only while the request runs, and is not saved by
+              us. The preview is shown to you and then discarded. To limit abuse and control costs, we count requests
+              using a salted one-way hash of your IP address (we do not store the address itself), and we may use
+              Cloudflare Turnstile to check that a visitor is not a bot. Please don&apos;t upload documents that
+              contain sensitive personal information.
             </p>
           </Section>
 

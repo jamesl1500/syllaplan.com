@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { verifySession } from "@/lib/dal";
+import { userMayExtract } from "@/lib/demo/rate-limit";
 import { confirmedExtractionSchema, type ConfirmedExtraction } from "@/lib/anthropic/schema";
 
 export async function confirmSyllabus(
@@ -34,7 +35,10 @@ export async function confirmSyllabus(
 }
 
 export async function reparseSyllabus(syllabusId: string) {
-  await verifySession();
+  const { user } = await verifySession();
+  if (!(await userMayExtract(user.id))) {
+    throw new Error("You've reached today's limit for reading syllabi. Please try again tomorrow.");
+  }
   const supabase = await createClient();
 
   const { data: syllabus, error } = await supabase

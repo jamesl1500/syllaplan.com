@@ -1,7 +1,10 @@
 export const siteConfig = {
   name: "Syllaplan",
-  tagline: "Turn your syllabus into a calendar in seconds.",
+  tagline: "Turn any syllabus into a calendar in seconds.",
   description:
-    "Upload a syllabus PDF for each class and Claude finds your schedule, exam dates, and assignments. Review and confirm, then get a calendar and task list for every class.",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.syllaplan.com",
+    "Upload a syllabus PDF and Syllaplan finds your class schedule, exams, readings, and deadlines. Built for college, graduate, MBA, law, nursing, and PhD students.",
+  url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.syllaplan.com").replace(/\/$/, ""),
 };
+
+/** Date the marketing content was last meaningfully revised (ISO). Used for sitemap + Article schema. */
+export const CONTENT_UPDATED = "2026-12-06";

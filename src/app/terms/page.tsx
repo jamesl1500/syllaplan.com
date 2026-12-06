@@ -5,7 +5,7 @@ import { siteConfig } from "@/lib/site-config";
 
 export const metadata: Metadata = {
   title: "Terms of Service",
-  description: `The terms for using ${siteConfig.name}.`,
+  description: `The terms for using ${siteConfig.name}: your account, acceptable use, the syllabus review process, and how to delete your data.`,
   alternates: {
     canonical: "/terms",
   },
